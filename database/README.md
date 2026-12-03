@@ -20,6 +20,9 @@
 
 ## 1. banners — 首页轮播
 
+首页默认加载随小程序打包的六张轮播图。需要在云数据库控制台管理轮播时，在
+`config/index.js` 中开启 `useCloudBanners`，首页会按 `sort` 升序读取最多六张图。
+
 ```json
 {
   "_id": "b1",
@@ -121,3 +124,12 @@ orders 集合保持「仅创建者可读写」即可——买家只看自己的�
 - `database/products.json`
 
 （导入后记得把 `config/index.js` 的 `useCloud` 改为 `true`，并填上 `cloudEnv` 环境 ID）
+
+## 国内商品库
+
+微信云数据库的 `domesticProducts` 保存国内商品标题、描述、分类、图集、人民币价格和上架状态。价格以分为单位，导入的待定价商品填 `null` 并保存为 `draft`。来自阿里国际站的货号和链接放在 `source` 中，商家可在编辑商品时查看来源。
+
+- 集合权限选「无权限 [ADMINONLY]」。通过 `domesticCatalog` 云函数读取在售商品，并受理商家操作。
+- 在「商家入口 → 商品管理」点击「复制我的管理编号」。管理员微信编号写入云函数的 `CATALOG_ADMINS` 环境变量，多个编号用英文逗号隔开。商家从小程序里新增商品、改中文描述、改价、上传图片和上下架。
+- [首批四款商品草稿](./domestic-products.json) 已在现有环境导入。首次导入到其他环境时选 Insert，商品编号相同的记录只保留一条。
+- 准备好首批在售商品后，部署支持国内商品的 `createOrder`，再把买家端的 `useDomesticCatalog` 切到 `true` 并发布小程序。正式切换时将订单云函数的 `DOMESTIC_CATALOG_ONLY` 设为 `true`，这样旧目录购物车里的商品会提示重新选购。

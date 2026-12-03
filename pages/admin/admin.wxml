@@ -32,6 +32,7 @@
       bindtap="onSection"
       data-section="order"
     >订单</view>
+    <navigator class="sec" url="/pages/admin/catalog">商品管理</navigator>
   </view>
 
   <!-- ========== 询盘板块 ========== -->

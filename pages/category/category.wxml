@@ -24,7 +24,9 @@
           <product-card product="{{item}}" />
         </view>
       </view>
-      <view class="empty" wx:else>该分类暂无产品</view>
+      <view class="empty" wx:if="{{loading}}">加载中…</view>
+      <view class="empty" wx:elif="{{loadError}}" bindtap="onLoadMore">加载失败，点击重试</view>
+      <view class="empty" wx:elif="{{!products.length}}">该分类暂无产品</view>
     </scroll-view>
   </view>
 </view>

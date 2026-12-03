@@ -7,6 +7,7 @@
  */
 const config = require('../config/index')
 const mock = require('../data/mock')
+const callCatalog = require('./domesticCatalog')
 
 function cloudReady() {
   return !!(config.useCloud && wx.cloud)
@@ -23,33 +24,44 @@ function db() {
 }
 
 /* ---------------- 首页 ---------------- */
+async function getHomeBanners() {
+  if (!config.useCloudBanners || !cloudReady()) return mock.banners
+
+  const { data } = await db().collection('banners').orderBy('sort', 'asc').limit(6).get()
+  if (!data.length) return mock.banners
+  return data.map((banner) => {
+    // 兼容已导入上一版小程序内置 WebP 路径的云端记录。
+    const local = mock.banners.find(({ image }) =>
+      banner.image === image.replace('/home-banners/', '/home-banner-').replace(/\.jpg$/, '.webp')
+    )
+    return local ? { ...banner, image: local.image } : banner
+  })
+}
+
 async function getHomeData() {
+  if (cloudReady() && config.useDomesticCatalog) {
+    const [hot, fresh] = await Promise.all([callCatalog('list', { hot: true }), callCatalog('list', { isNew: true })])
+    return { hot: hot.products.slice(0, 4), fresh: fresh.products.slice(0, 6) }
+  }
   if (cloudReady()) {
-    const [bannersRes, catsRes, hotRes, newRes] = await Promise.all([
-      db().collection('banners').orderBy('sort', 'asc').limit(5).get(),
-      db().collection('categories').orderBy('sort', 'asc').limit(8).get(),
+    const [hotRes, newRes] = await Promise.all([
       db().collection('products').where({ isHot: true }).limit(4).get(),
       db().collection('products').where({ isNew: true }).limit(6).get()
     ])
     return {
-      banners: bannersRes.data,
-      categories: catsRes.data,
       hot: hotRes.data,
-      fresh: newRes.data,
-      intro: config.intro
+      fresh: newRes.data
     }
   }
   return {
-    banners: mock.banners,
-    categories: mock.categories,
     hot: mock.products.filter((p) => p.isHot),
-    fresh: mock.products.filter((p) => p.isNew),
-    intro: config.intro
+    fresh: mock.products.filter((p) => p.isNew)
   }
 }
 
 /* ---------------- 分类 ---------------- */
 async function getCategories() {
+  if (cloudReady() && config.useDomesticCatalog) return (await callCatalog('categories')).categories
   if (cloudReady()) {
     const res = await db().collection('categories').orderBy('sort', 'asc').get()
     return res.data
@@ -77,25 +89,39 @@ function filterProducts(list, opt) {
   })
 }
 
-async function getProducts(opt) {
+const PRODUCT_PAGE_SIZE = 20
+
+async function getProducts(opt = {}, offset = 0) {
+  if (cloudReady() && config.useDomesticCatalog) return callCatalog('list', { ...opt, offset })
   if (cloudReady()) {
-    let q = db().collection('products')
     const where = {}
-    if (opt && opt.categoryId && opt.categoryId !== 'all') where.categoryId = opt.categoryId
-    if (opt && opt.hot) where.isHot = true
-    if (opt && opt.isNew) where.isNew = true
-    if (opt && opt.keyword) {
+    if (opt.categoryId && opt.categoryId !== 'all') where.categoryId = opt.categoryId
+    if (opt.hot) where.isHot = true
+    if (opt.isNew) where.isNew = true
+    if (opt.keyword) {
       // 云数据库关键字检索：用正则做模糊匹配（数据量大时建议换成搜索引擎）
       where.name = db().RegExp({ regexp: String(opt.keyword).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), options: 'i' })
     }
-    q = q.where(where)
-    const res = await q.limit(50).get()
-    return res.data
+    const query = db().collection('products').where(where)
+    const [page, count] = await Promise.all([
+      query.orderBy('id', 'asc').skip(offset).limit(PRODUCT_PAGE_SIZE).get(),
+      opt.keyword && offset === 0 ? query.count() : null
+    ])
+    return {
+      products: page.data,
+      hasMore: count ? page.data.length < count.total : page.data.length === PRODUCT_PAGE_SIZE,
+      total: count ? count.total : undefined
+    }
   }
-  return filterProducts(mock.products, opt)
+  const all = filterProducts(mock.products, opt)
+  const products = all.slice(offset, offset + PRODUCT_PAGE_SIZE)
+  return { products, hasMore: offset + products.length < all.length, total: all.length }
 }
 
 async function getProduct(id) {
+  if (cloudReady() && (config.useDomesticCatalog || /^cn-/.test(id))) {
+    return (await callCatalog('detail', { id })).product
+  }
   if (cloudReady()) {
     const res = await db().collection('products').where({ id }).get()
     return res.data[0] || null
@@ -106,6 +132,10 @@ async function getProduct(id) {
 /* ---------------- 相关推荐（详情页「猜你喜欢」） ---------------- */
 async function getRelatedProducts(product) {
   const LIMIT = 6
+  if (cloudReady() && /^cn-/.test(product.id)) {
+    const related = await callCatalog('list', { categoryId: product.categoryId })
+    return related.products.filter((candidate) => candidate.id !== product.id).slice(0, LIMIT)
+  }
   if (cloudReady()) {
     const res = await db().collection('products')
       .where({ categoryId: product.categoryId })
@@ -267,7 +297,11 @@ async function createOrder(payload) {
       name: 'createOrder',
       data: { items, address, remark }
     })
-    if (res.result.code !== 0) throw new Error(res.result.msg || '下单失败')
+    if (res.result.code !== 0) {
+      const error = new Error(res.result.msg || '下单失败')
+      error.priceChange = res.result.priceChange
+      throw error
+    }
     return res.result.order
   }
   const detailed = buildOrderItems(items)
@@ -416,6 +450,7 @@ async function adminShipOrder(id, trackingNo) {
 module.exports = {
   init,
   cloudReady,
+  getHomeBanners,
   getHomeData,
   getCategories,
   getProducts,

@@ -1,0 +1,63 @@
+<view class="page">
+  <view class="card" wx:if="{{!authorized}}">
+    <view wx:if="{{error}}">{{error}}</view>
+    <view wx:elif="{{checked}}">当前微信账号尚未开通商品管理权限。</view>
+    <view wx:else>正在检查管理权限…</view>
+    <button class="btn-plain spaced" wx:if="{{openid}}" bindtap="copyOpenid">复制我的管理编号</button>
+    <button class="btn-plain spaced" wx:if="{{checked || error}}" bindtap="checkAccess">重新检查</button>
+  </view>
+  <view wx:elif="{{editing}}" class="card">
+    <view class="heading">{{editing._id ? '编辑商品' : '新增商品'}}</view>
+    <view class="source" wx:if="{{editing.source}}">阿里商品 {{editing.source.productId}} · {{editing.source.model}}</view>
+    <view class="label">中文名称</view>
+    <input class="field" value="{{editing.name}}" data-key="name" bindinput="onProductField" maxlength="80" />
+    <view class="label">商品描述</view>
+    <textarea class="field area" value="{{editing.desc}}" data-key="desc" bindinput="onProductField" maxlength="3000" />
+    <view class="label">商品规格</view>
+    <textarea class="field area" value="{{specsText}}" data-key="specsText" bindinput="onFormField" maxlength="3000" placeholder="每行一项，例如 扇长：23 厘米" />
+    <view class="label">分类</view>
+    <picker value="{{categoryIndex}}" range="{{categories}}" range-key="name" data-key="categoryIndex" bindchange="onFormField">
+      <view class="field">{{categories[categoryIndex].name}}　⌄</view>
+    </picker>
+    <view class="label">国内售价（人民币元）</view>
+    <input class="field" type="digit" value="{{priceText}}" placeholder="例如 19.90" data-key="priceText" bindinput="onFormField" />
+    <view class="label">计价单位</view>
+    <picker value="{{unitIndex}}" range="{{units}}" data-key="unitIndex" bindchange="onFormField">
+      <view class="field">{{units[unitIndex]}}　⌄</view>
+    </picker>
+    <view class="label">商品图片（第一张为主图）</view>
+    <textarea class="field area" value="{{imagesText}}" data-key="imagesText" bindinput="onFormField" maxlength="-1" placeholder="每行一个图片地址，也可以从手机上传" />
+    <button class="btn-plain spaced" size="mini" loading="{{uploading}}" bindtap="chooseImage">上传图片</button>
+    <view class="switch-row"><text>首页热销</text><switch checked="{{editing.isHot}}" data-key="isHot" bindchange="onProductField" color="#B9432F" /></view>
+    <view class="switch-row"><text>首页新品</text><switch checked="{{editing.isNew}}" data-key="isNew" bindchange="onProductField" color="#B9432F" /></view>
+    <view class="actions">
+      <button class="btn-plain" size="mini" bindtap="closeEditor">取消</button>
+      <button class="btn-primary" size="mini" loading="{{saving}}" bindtap="save">保存</button>
+    </view>
+  </view>
+  <block wx:else>
+    <view class="toolbar">
+      <input class="field search" value="{{keyword}}" placeholder="搜索商品名称" confirm-type="search" bindinput="onKeyword" bindconfirm="search" />
+      <button class="btn-plain" size="mini" bindtap="search">搜索</button>
+      <button class="btn-primary" size="mini" bindtap="openEditor">新增</button>
+    </view>
+    <view class="filters">
+      <view wx:for="{{filters}}" wx:key="id" class="filter {{filter === item.id ? 'selected' : ''}}" data-id="{{item.id}}" bindtap="onFilter">{{item.name}}</view>
+    </view>
+    <view class="card product" wx:for="{{items}}" wx:key="_id">
+      <image wx:if="{{item.cover}}" class="cover" src="{{item.cover}}" mode="aspectFill" referrer-policy="no-referrer" />
+      <view class="product-text">
+        <view class="name">{{item.name}}</view>
+        <view class="source">{{item.statusLabel}} · {{item.priceLabel}}</view>
+        <view class="actions">
+          <button class="btn-plain" size="mini" data-id="{{item._id}}" bindtap="openEditor">编辑</button>
+          <button class="btn-primary" size="mini" data-id="{{item._id}}" bindtap="changeStatus">{{item.status === 'published' ? '下架' : '上架'}}</button>
+        </view>
+      </view>
+    </view>
+    <view class="hint" wx:if="{{error}}" bindtap="search">{{error}}，点击重试</view>
+    <view class="hint" wx:elif="{{loading}}">加载中…</view>
+    <view class="hint" wx:elif="{{!items.length}}">没有符合条件的商品</view>
+    <button class="btn-plain" wx:if="{{hasMore && !loading}}" bindtap="loadMore">加载更多</button>
+  </block>
+</view>

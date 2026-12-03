@@ -7,6 +7,8 @@ Page({
     keyword: '',
     products: [],
     tip: '',
+    loading: false,
+    loadError: false,
     autoFocus: false
   },
 
@@ -38,11 +40,27 @@ Page({
     this.search({ keyword: this.data.keyword.trim() })
   },
 
-  async search(opt) {
-    opt = opt || {}
-    const products = await api.getProducts(opt)
-    let tip = ''
-    if (opt.keyword) tip = '关键词「' + opt.keyword + '」共 ' + products.length + ' 个结果'
-    this.setData({ products, tip })
+  search(opt = {}) {
+    this.query = { ...opt, hasMore: true }
+    this.setData({ products: [], tip: '', loading: false, loadError: false })
+    return this.onReachBottom()
+  },
+
+  async onReachBottom() {
+    const query = this.query
+    if (!query || !query.hasMore || this.data.loading) return
+    const offset = this.data.products.length
+    this.setData({ loading: true, loadError: false })
+    try {
+      const { products, hasMore, total } = await api.getProducts(query, offset)
+      if (query !== this.query) return
+      query.hasMore = hasMore
+      const tip = query.keyword && offset === 0
+        ? '关键词「' + query.keyword + '」共 ' + total + ' 个结果'
+        : this.data.tip
+      this.setData({ products: this.data.products.concat(products), tip, loading: false })
+    } catch (error) {
+      if (query === this.query) this.setData({ loading: false, loadError: true })
+    }
   }
 })

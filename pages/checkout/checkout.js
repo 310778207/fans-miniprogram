@@ -3,6 +3,11 @@ const cart = require('../../utils/cart')
 const address = require('../../utils/address')
 const pay = require('../../utils/pay')
 
+function totalText(items) {
+  const totalCents = items.reduce((sum, item) => sum + Math.round(item.price * 100) * item.quantity, 0)
+  return (totalCents / 100).toFixed(2)
+}
+
 Page({
   data: {
     address: null,
@@ -22,11 +27,11 @@ Page({
       setTimeout(() => wx.navigateBack(), 1000)
       return
     }
-    const totalCents = items.reduce((s, i) => s + Math.round(i.price * 100) * i.quantity, 0)
+    const total = totalText(items)
     this.setData({
       items,
-      goodsText: (totalCents / 100).toFixed(2),
-      totalText: (totalCents / 100).toFixed(2),
+      goodsText: total,
+      totalText: total,
       isMockPay: pay.isMock()
     })
   },
@@ -59,7 +64,8 @@ Page({
     const payloadItems = this.data.items.map((i) => ({
       productId: i.productId,
       color: i.color,
-      quantity: i.quantity
+      quantity: i.quantity,
+      expectedPriceFen: Math.round(i.price * 100)
     }))
     this.setData({ submitting: true })
     let order
@@ -71,6 +77,14 @@ Page({
       })
     } catch (e) {
       this.setData({ submitting: false })
+      if (e.priceChange) {
+        const { id, priceFen } = e.priceChange
+        const items = this.data.items.map((item) => item.productId === id ? { ...item, price: priceFen / 100 } : item)
+        const total = totalText(items)
+        this.setData({ items, goodsText: total, totalText: total })
+        wx.showModal({ title: '商品价格已更新', content: '请核对页面金额后重新提交。', showCancel: false })
+        return
+      }
       wx.showModal({ title: '下单失败', content: e.message || '请稍后重试', showCancel: false })
       return
     }

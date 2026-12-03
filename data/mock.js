@@ -9,9 +9,12 @@
  */
 
 const banners = [
-  { id: 'b1', image: '/images/banner1.jpg', link: '' },
-  { id: 'b2', image: '/images/banner2.jpg', link: '' },
-  { id: 'b3', image: '/images/banner3.jpg', link: '' },
+  { id: 'b1', image: '/images/home-banners/large-hand-fan.jpg', link: '' },
+  { id: 'b2', image: '/images/home-banners/wooden-hand-fan.jpg', link: '' },
+  { id: 'b3', image: '/images/home-banners/bamboo-hand-fan.jpg', link: '' },
+  { id: 'b4', image: '/images/home-banners/gift-sets.jpg', link: '' },
+  { id: 'b5', image: '/images/home-banners/daily-wear.jpg', link: '' },
+  { id: 'b6', image: '/images/home-banners/more-gifts.jpg', link: '' },
 ]
 
 const categories = [

@@ -1,13 +1,178 @@
 .banner {
-  height: 400rpx;
+  height: 307rpx; /* 内容宽 702rpx，轮播图宽高比约 2.29:1 */
   border-radius: 16rpx;
   overflow: hidden;
 }
 
 .banner-img {
   width: 100%;
-  height: 400rpx;
+  height: 100%;
   display: block;
+}
+
+.company-head {
+  margin-top: 24rpx;
+}
+
+.company {
+  background: #fff;
+  border-radius: 16rpx;
+  overflow: hidden;
+}
+
+.company-exterior {
+  display: block;
+  width: 100%;
+  height: 411rpx;
+}
+
+.company-intro {
+  background: #183f35;
+  padding: 22rpx 26rpx 24rpx;
+  color: #fff;
+}
+
+.company-name {
+  font-size: 32rpx;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.company-description {
+  display: block;
+  margin-top: 10rpx;
+  color: #e5e8df;
+  font-size: 25rpx;
+  line-height: 1.6;
+}
+
+.company-profile {
+  margin: 16rpx 0 0;
+  border: 1rpx solid #b79760;
+  border-radius: 8rpx;
+  padding: 0 14rpx;
+  color: #fff;
+  background: transparent;
+  font-size: 24rpx;
+  line-height: 56rpx;
+}
+
+.company-profile::after {
+  border: 0;
+}
+
+.company-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 16rpx 0;
+  background: #f7f2e9;
+  text-align: center;
+  border-bottom: 1rpx solid #e0d4bc;
+}
+
+.company-fact + .company-fact {
+  border-left: 1rpx solid #e0d4bc;
+}
+
+.company-fact-value,
+.company-fact-label {
+  display: block;
+}
+
+.company-fact-value {
+  color: #183f35;
+  font-size: 26rpx;
+  font-weight: 600;
+}
+
+.company-fact-label {
+  margin-top: 2rpx;
+  color: #686457;
+  font-size: 22rpx;
+}
+
+.company-photo-group {
+  padding: 16rpx 20rpx 18rpx;
+}
+
+.company-photo-group + .company-photo-group {
+  background: #f7f2e9;
+  border-top: 1rpx solid #e0d4bc;
+}
+
+.company-photo-heading {
+  margin-bottom: 10rpx;
+  color: #183f35;
+  font-size: 27rpx;
+  font-weight: 600;
+}
+
+.company-video {
+  display: block;
+  width: 100%;
+  height: 372rpx; /* 内容宽 662rpx，按原视频的 16:9 比例显示 */
+  border-radius: 8rpx;
+  background: #111;
+}
+
+.company-photo-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10rpx;
+}
+
+.company-photo {
+  text-align: center;
+}
+
+.company-photo-image {
+  display: block;
+  width: 100%;
+  height: 120rpx;
+  border-radius: 8rpx;
+}
+
+.company-photo-caption {
+  display: block;
+  margin-top: 6rpx;
+  color: #33302b;
+  font-size: 23rpx;
+}
+
+.company-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  background: #111;
+  color: #fff;
+}
+
+.company-viewer-swiper,
+.company-viewer-image {
+  width: 100%;
+  height: 100%;
+}
+
+.company-viewer-close {
+  position: absolute;
+  top: 24rpx;
+  right: 24rpx;
+  background: #333;
+  color: #fff;
+}
+
+.company-viewer-close::after {
+  border: 0;
+}
+
+.company-viewer-count {
+  position: absolute;
+  bottom: 32rpx;
+  left: 0;
+  width: 100%;
+  text-align: center;
+  pointer-events: none;
+  font-size: 24rpx;
 }
 
 .promise {
@@ -32,32 +197,34 @@
 }
 
 .cate-grid {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20rpx 10rpx;
   background: #fff;
   border-radius: 16rpx;
-  padding: 24rpx 0 8rpx;
+  padding: 16rpx 12rpx;
   box-shadow: 0 2rpx 10rpx rgba(80, 60, 40, 0.05);
 }
 
 .cate-item {
-  width: 33.33%;
   text-align: center;
-  padding-bottom: 20rpx;
-}
-
-.cate-img {
-  width: 120rpx;
-  height: 120rpx;
-  border-radius: 50%;
-  border: 2rpx solid #f0e8da;
 }
 
 .cate-name {
   display: block;
-  font-size: 24rpx;
-  color: #5c544a;
   margin-top: 8rpx;
+  color: #33302b;
+  font-size: 22rpx;
+  font-weight: 600;
+  line-height: 32rpx;
+  white-space: nowrap;
+}
+
+.cate-img {
+  display: block;
+  width: 100%;
+  height: 132rpx;
+  border-radius: 8rpx;
 }
 
 .grid {
@@ -106,30 +273,4 @@
 .fresh-price {
   margin: 4rpx 14rpx 0;
   font-size: 28rpx;
-}
-
-.about-card {
-  margin-top: 36rpx;
-  border-left: 8rpx solid #b9432f;
-}
-
-.about-title {
-  font-size: 30rpx;
-  font-weight: 600;
-  margin-bottom: 8rpx;
-}
-
-.about-text {
-  font-size: 25rpx;
-  color: #6b655b;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  overflow: hidden;
-}
-
-.about-link {
-  margin-top: 14rpx;
-  font-size: 26rpx;
-  color: #b9432f;
 }

@@ -2,9 +2,52 @@
   <!-- Banner 轮播 -->
   <swiper class="banner" indicator-dots autoplay circular interval="4000" duration="500">
     <swiper-item wx:for="{{banners}}" wx:key="id" bindtap="onBannerTap" data-link="{{item.link}}">
-      <image referrer-policy="no-referrer" class="banner-img" src="{{item.image}}" mode="aspectFill" />
+      <image referrer-policy="no-referrer" class="banner-img" src="{{item.image}}" mode="aspectFit" />
     </swiper-item>
   </swiper>
+
+  <view class="section-head company-head">
+    <text class="title">公司与工厂</text>
+  </view>
+  <view class="company">
+    <image referrer-policy="no-referrer" class="company-exterior" src="{{factoryExterior}}" mode="widthFix"
+      aria-label="厂区外景" data-src="{{factoryExterior}}" bindtap="previewCompanyPhoto" />
+    <view class="company-intro">
+      <view class="company-name">长沙青于蓝家居有限公司</view>
+      <text class="company-description">我们位于湖南长沙，提供手扇、工艺伞和礼品定制，服务于节庆活动、品牌推广等场景，支持来图定制。</text>
+      <button class="company-profile" size="mini" hover-class="hover" bindtap="goAbout">查看公司介绍 ›</button>
+    </view>
+    <view class="company-facts">
+      <view class="company-fact">
+        <text class="company-fact-value">2017 年</text>
+        <text class="company-fact-label">成立时间</text>
+      </view>
+      <view class="company-fact">
+        <text class="company-fact-value">湖南长沙</text>
+        <text class="company-fact-label">公司所在地</text>
+      </view>
+      <view class="company-fact">
+        <text class="company-fact-value">生产与贸易</text>
+        <text class="company-fact-label">经营类型</text>
+      </view>
+    </view>
+    <view class="company-photo-group">
+      <view class="company-photo-heading">工厂视频</view>
+      <video class="company-video" src="{{factoryVideo}}"
+        poster="https://s.alicdn.com/@sc02/kf/H92da3c003f8a48e58c061bcef9821947A.jpg?hasNWGrade=1"
+        title="工厂视频" aria-label="工厂视频" object-fit="contain" controls />
+    </view>
+    <view wx:for="{{companyPhotos}}" wx:for-item="group" wx:key="title" class="company-photo-group">
+      <view class="company-photo-heading">{{group.title}}</view>
+      <view class="company-photo-grid">
+        <view wx:for="{{group.images}}" wx:for-item="photo" wx:key="src"
+          class="company-photo" data-src="{{photo.src}}" bindtap="previewCompanyPhoto" hover-class="hover">
+          <image referrer-policy="no-referrer" class="company-photo-image" src="{{photo.src}}" mode="aspectFill" />
+          <text class="company-photo-caption">{{photo.caption}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
 
   <!-- 服务承诺 -->
   <view class="promise">
@@ -19,7 +62,8 @@
     <text class="title">产品分类</text>
   </view>
   <view class="cate-grid">
-    <view class="cate-item" wx:for="{{categories}}" wx:key="id" hover-class="hover" bindtap="goCategory" data-id="{{item.id}}">
+    <view class="cate-item" wx:for="{{categories}}" wx:key="id" hover-class="hover"
+      bindtap="goCategory" data-id="{{item.id}}">
       <image referrer-policy="no-referrer" class="cate-img" src="{{item.cover}}" mode="aspectFill" />
       <text class="cate-name">{{item.name}}</text>
     </view>
@@ -49,10 +93,13 @@
     </view>
   </scroll-view>
 
-  <!-- 公司简介 -->
-  <view class="card about-card">
-    <view class="about-title">{{config.brand}}</view>
-    <text class="about-text">{{intro}}</text>
-    <view class="about-link" hover-class="hover" bindtap="goAbout">了解我们 ›</view>
+  <view wx:if="{{companyPhotoIndex >= 0}}" class="company-viewer">
+    <swiper class="company-viewer-swiper" current="{{companyPhotoIndex}}" bindchange="changeCompanyPhoto">
+      <swiper-item wx:for="{{companyImageUrls}}" wx:key="*this">
+        <image referrer-policy="no-referrer" class="company-viewer-image" src="{{item}}" mode="aspectFit" bindtap="closeCompanyPhoto" />
+      </swiper-item>
+    </swiper>
+    <button class="company-viewer-close" size="mini" bindtap="closeCompanyPhoto">关闭</button>
+    <text class="company-viewer-count">{{companyPhotoIndex + 1}} / {{companyImageUrls.length}}</text>
   </view>
 </view>

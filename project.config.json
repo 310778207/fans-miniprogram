@@ -24,13 +24,26 @@
       "ignore": [],
       "disablePlugins": [],
       "outputPath": ""
-    }
+    },
+    "swc": false,
+    "disableSWC": true
   },
   "condition": {},
   "simulatorPluginLibVersion": {},
   "packOptions": {
-    "ignore": [],
-    "include": []
+    "ignore": [
+      { "type": "folder", "value": "cloudfunctions" },
+      { "type": "folder", "value": "database" },
+      { "type": "folder", "value": "tools" },
+      { "type": "file", "value": "README.md" }
+    ],
+    "include": [
+      {
+        "value": "images/home-banners",
+        "type": "folder"
+      }
+    ]
   },
-  "editorSetting": {}
+  "editorSetting": {},
+  "libVersion": "3.18.2"
 }

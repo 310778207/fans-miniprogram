@@ -26,7 +26,7 @@
 fans-miniprogram/
 ├── app.js / app.json / app.wxss     # 全局：tabBar 五栏(首页/产品/询盘/购物车/我的)、主题色 #B9432F
 ├── config/index.js                  # ★ 你的品牌、电话、微信号、地址、云开发开关、支付模式
-├── data/mock.js                     # 本地示例数据（12 个产品 / 6 个分类 / 3 张 Banner）
+├── data/mock.js                     # 本地示例数据（产品 / 分类 / 6 张首页 Banner）
 ├── utils/api.js                     # 数据访问层：本地模式 ⇄ 云开发模式 自动切换
 ├── utils/cart.js                    # 购物车（本地存储 + tabBar 角标同步）
 ├── utils/address.js                 # 收货地址簿（本地存储，下单时快照进订单）

@@ -4,7 +4,7 @@ cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV })
 
 /**
  * 创建订单云函数。
- * 安全要点：金额在这里按 products 集合重新计算，绝不信任前端传入的价格；
+ * 订单价格由服务端从商品库重新读取。国内商品仅允许购买已上架商品。
  * 订单写入 _openid，配合「仅创建者可读写」权限，用户只能看到自己的订单。
  *
  * 入参：{ items: [{ productId, color, quantity }], address: {name,phone,region,detail}, remark }
@@ -32,18 +32,37 @@ exports.main = async (event) => {
 
   // 服务端重算价格：按 id 批量取商品
   const ids = [...new Set(items.map((i) => i.productId))]
-  const prodRes = await db.collection('products').where({ id: _.in(ids) }).get()
-  const byId = {}
-  prodRes.data.forEach((p) => {
-    byId[p.id] = p
-  })
+  const domesticIds = ids.filter((id) => /^cn-/.test(id))
+  const legacyIds = ids.filter((id) => !/^cn-/.test(id))
+  if (legacyIds.length && process.env.DOMESTIC_CATALOG_ONLY === 'true') {
+    return { code: 1, msg: '购物车有旧目录商品，请移除后重新选购' }
+  }
+  if (ids.length > 100) return { code: 1, msg: '一次最多结算 100 款商品' }
+  const [legacy, domestic] = await Promise.all([
+    legacyIds.length ? db.collection('products').where({ id: _.in(legacyIds) }).limit(100).get() : { data: [] },
+    domesticIds.length ? db.collection('domesticProducts')
+      .where({ _id: _.in(domesticIds), status: 'published' }).limit(100).get() : { data: [] }
+  ])
+  const byId = new Map(legacy.data.map((product) => [product.id, product]))
+  for (const product of domestic.data) {
+    if (Number.isSafeInteger(product.priceFen) && product.priceFen > 0) {
+      byId.set(product._id, { ...product, id: product._id, priceMin: product.priceFen / 100 })
+    }
+  }
 
   const detailed = []
   for (const it of items) {
-    const p = byId[it.productId]
+    const p = byId.get(it.productId)
     if (!p) return { code: 1, msg: '商品不存在或已下架：' + it.productId }
     const qty = parseInt(it.quantity, 10)
     if (!qty || qty < 1 || qty > 10000) return { code: 1, msg: '购买数量不合法' }
+    if (p.priceFen && it.expectedPriceFen !== p.priceFen) {
+      return {
+        code: 1,
+        msg: '商品价格已更新，请核对后重新提交',
+        priceChange: { id: p.id, priceFen: p.priceFen }
+      }
+    }
     // 零售价 = 价格区间下限（与前端购物车快照口径一致）
     detailed.push({
       productId: p.id,

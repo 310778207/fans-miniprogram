@@ -17,6 +17,8 @@ module.exports = {
   // true = 走微信云开发（需在开发者工具开通云开发，并填入环境 ID）。
   useCloud: true,
   cloudEnv: 'cloud1-d3gz1cddr77f01eea',
+  useCloudBanners: false, // true 时从云数据库 banners 集合读取首页轮播
+  useDomesticCatalog: true,
 
   // 商家管理入口的访问密码（品牌介绍页连点顶部品牌名 10 次唤出，界面上无可见入口）。
   // ★ 改密码须三处同步：本文件 + adminInquiries / adminOrders 云函数的 ADMIN_CODE，
@@ -25,7 +27,7 @@ module.exports = {
 
   // 临时开关：true = 启动时自动调用 setupDB 云函数（建集合+导入演示数据）。
   // 数据库建好后（弹窗提示初始化完成）改回 false。
-  runDbSetup: true,
+  runDbSetup: false,
 
   // 在线支付模式：
   // 'mock'  = 模拟支付（开发/演示用，不真扣款，可跑通完整下单流程）；
