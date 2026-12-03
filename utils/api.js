@@ -24,6 +24,9 @@ function db() {
 }
 
 /* ---------------- 首页 ---------------- */
+const HOME_HOT_LIMIT = 10
+const HOME_NEW_LIMIT = 12
+
 async function getHomeBanners() {
   if (!config.useCloudBanners || !cloudReady()) return mock.banners
 
@@ -41,12 +44,15 @@ async function getHomeBanners() {
 async function getHomeData() {
   if (cloudReady() && config.useDomesticCatalog) {
     const [hot, fresh] = await Promise.all([callCatalog('list', { hot: true }), callCatalog('list', { isNew: true })])
-    return { hot: hot.products.slice(0, 4), fresh: fresh.products.slice(0, 6) }
+    return {
+      hot: hot.products.slice(0, HOME_HOT_LIMIT),
+      fresh: fresh.products.slice(0, HOME_NEW_LIMIT)
+    }
   }
   if (cloudReady()) {
     const [hotRes, newRes] = await Promise.all([
-      db().collection('products').where({ isHot: true }).limit(4).get(),
-      db().collection('products').where({ isNew: true }).limit(6).get()
+      db().collection('products').where({ isHot: true }).limit(HOME_HOT_LIMIT).get(),
+      db().collection('products').where({ isNew: true }).limit(HOME_NEW_LIMIT).get()
     ])
     return {
       hot: hotRes.data,
@@ -54,8 +60,8 @@ async function getHomeData() {
     }
   }
   return {
-    hot: mock.products.filter((p) => p.isHot),
-    fresh: mock.products.filter((p) => p.isNew)
+    hot: mock.products.filter((p) => p.isHot).slice(0, HOME_HOT_LIMIT),
+    fresh: mock.products.filter((p) => p.isNew).slice(0, HOME_NEW_LIMIT)
   }
 }
 
