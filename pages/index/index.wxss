@@ -238,16 +238,13 @@
   margin-bottom: 20rpx;
 }
 
-/* 新品上架横滑：页面内容宽 702rpx，每行恰好完整露出 3 张卡（220×3 + 间距 20×2） */
-.fresh-scroll {
-  white-space: nowrap;
+.fresh-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20rpx;
 }
 
 .fresh-item {
-  display: inline-block;
-  vertical-align: top;
-  width: 220rpx;
-  margin-right: 20rpx;
   background: #fff;
   border-radius: 16rpx;
   overflow: hidden;
@@ -256,7 +253,7 @@
 
 .fresh-img {
   display: block;
-  width: 220rpx;
+  width: 100%;
   height: 220rpx;
 }
 

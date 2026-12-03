@@ -85,13 +85,13 @@
     <text class="title">新品上架</text>
     <text class="more" bindtap="goMore" data-type="new">更多 ›</text>
   </view>
-  <scroll-view class="fresh-scroll" scroll-x>
+  <view class="fresh-grid">
     <view class="fresh-item" wx:for="{{fresh}}" wx:key="id" hover-class="hover" bindtap="goDetail" data-id="{{item.id}}">
-      <image referrer-policy="no-referrer" class="fresh-img" src="{{item.cover}}" mode="aspectFill" />
+      <image referrer-policy="no-referrer" class="fresh-img" src="{{item.cover}}" mode="aspectFill" lazy-load="{{true}}" />
       <text class="fresh-name">{{item.name}}</text>
       <text class="price fresh-price"><text class="rmb">¥</text>{{item.priceMin}} 起</text>
     </view>
-  </scroll-view>
+  </view>
 
   <view wx:if="{{companyPhotoIndex >= 0}}" class="company-viewer">
     <swiper class="company-viewer-swiper" current="{{companyPhotoIndex}}" bindchange="changeCompanyPhoto">
